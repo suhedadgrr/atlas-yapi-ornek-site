@@ -85,6 +85,17 @@ def page(slug, d):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{d["name"]} · Atlas Yapı</title>
 <meta name="description" content="{e(d["desc"])}">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="{e(d["name"])} · Atlas Yapı">
+<meta property="og:description" content="{e(d["desc"])}">
+<meta property="og:url" content="https://suhedadgrr.github.io/atlas-yapi-ornek-site/projeler/{slug}/">
+<meta property="og:image" content="https://suhedadgrr.github.io/atlas-yapi-ornek-site/og/{slug}.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d2a24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2a24'/%3E%3Cpath d='M18 46 32 16l14 30M24 36h16' stroke='%23c9a46a' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">

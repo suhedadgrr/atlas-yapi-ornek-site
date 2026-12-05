@@ -49,6 +49,15 @@
     </div>
     <div class="foot-base"><span>© 2026 Atlas Yapı</span><span>Örnek konsept çalışmasıdır; marka, projeler ve rakamlar kurgusaldır. Görseller temsilidir. Tasarım: Vetrina Studio</span></div>
   </div></footer>`;
+  /* Vetrina demo şeridi: örnek siteyi gezen firmaya "bunu bize yapın" kapısı */
+  try{
+    if(!sessionStorage.getItem('vtrHide')){
+      const v=document.createElement('div'); v.className='vtr';
+      v.innerHTML=`<span class="vtr-dot"></span><span class="vtr-t"><b>Örnek çalışma</b> · Projeniz için bu sanal satış ofisini kuralım</span><a href="https://vetrina-studyo-tr.netlify.app/?utm_source=atlas-demo&utm_medium=serit" target="_blank" rel="noopener">Vetrina Studio →</a><button aria-label="Kapat">×</button>`;
+      v.querySelector('button').onclick=()=>{v.remove();try{sessionStorage.setItem('vtrHide','1')}catch(e){}};
+      document.body.appendChild(v);
+    }
+  }catch(e){}
   const hs = document.getElementById('atlas-header'); if(hs) hs.outerHTML = header;
   const fs = document.getElementById('atlas-footer'); if(fs) fs.outerHTML = footer;
 
