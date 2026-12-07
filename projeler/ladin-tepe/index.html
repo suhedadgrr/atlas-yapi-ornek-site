@@ -1006,6 +1006,12 @@ document.querySelectorAll('#cV button').forEach(b=>b.onclick=()=>{document.query
 /* ---------- LEAD: WhatsApp / form ----------
    Gerçek müşteride SATIS_WA = '90532xxxxxxx' yazılır; boşken demo önizlemesi gösterilir. */
 const SATIS_WA = '';
+/* PANEL (Google Sheet) · kurulum: site-1/panel/KURULUM.md
+   STOK_URL: Sheet > Dosya > Paylaş > Web'de yayınla > "Stok" sayfası, CSV bağlantısı. Boşsa yerel data/ dosyası okunur.
+   LEAD_URL: Apps Script web uygulaması adresi (panel/talep-kaydet.gs). Boşsa talepler yalnızca WhatsApp'a gider. */
+const STOK_URL = '';
+const LEAD_URL = '';
+const PROJE = 'Ladin Tepe Evleri';
 const leadBox=document.createElement('div'); leadBox.className='lead'; leadBox.hidden=true;
 leadBox.innerHTML=`<div class="lead-card" role="dialog" aria-label="Satış ekibine giden mesaj"><button class="x" aria-label="Kapat">×</button>
   <div class="eyebrow" style="color:var(--brass)">Demo · satış ekibinin telefonuna düşen mesaj</div>
@@ -1013,6 +1019,12 @@ leadBox.innerHTML=`<div class="lead-card" role="dialog" aria-label="Satış ekib
   <p>Gerçek projede bu mesaj satış danışmanının WhatsApp'ına tek dokunuşla gider; aynı anda müşteri listesine (Google Sheet / CRM) satır olarak yazılır ve reklam ölçümüne "lead" olarak düşer.</p></div>`;
 document.body.appendChild(leadBox);
 leadBox.onclick=e=>{if(e.target===leadBox||e.target.classList.contains('x'))leadBox.hidden=true;};
+function saveLead(kanal, data){
+  track('lead',{kanal, daire:data.daire||''});
+  if(!LEAD_URL) return;
+  const body=JSON.stringify(Object.assign({proje:PROJE,kanal,sayfa:location.href,kaynak:new URLSearchParams(location.search).get('utm_source')||document.referrer||'dogrudan'},data));
+  fetch(LEAD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
+}
 function sendLead(txt){
   if(SATIS_WA){ window.open('https://wa.me/'+SATIS_WA+'?text='+encodeURIComponent(txt),'_blank','noopener'); return; }
   document.getElementById('leadMsg').textContent=txt; leadBox.hidden=false;
@@ -1020,6 +1032,7 @@ function sendLead(txt){
 function unitTxt(u){ return `${u.id} (${u.type}, ${u.floor}. kat, ${u.net} m² net)`; }
 document.getElementById('mWa').onclick=()=>{
   const u=curUnit, p=cP.value;
+  saveLead('whatsapp',{daire:u.id,tip:u.type,not:`%${p} peşinat, ${cN} ay`});
   sendLead(`Merhaba, Ladin Tepe Evleri ${unitTxt(u)} ile ilgileniyorum. %${p} peşinat, ${cN} ay vade için güncel fiyat ve randevu bilgisi alabilir miyim?\n${location.origin+location.pathname}#${u.id}`);
 };
 function formTxt(f){
@@ -1028,7 +1041,9 @@ function formTxt(f){
 }
 const form=document.getElementById('form');
 form.addEventListener('submit',e=>{
-  e.preventDefault(); const t=formTxt(form); form.hidden=true; document.getElementById('thanks').hidden=false; if(!SATIS_WA) sendLead(t);
+  e.preventDefault(); const t=formTxt(form);
+  const d=Object.fromEntries(new FormData(form)); saveLead('form',{ad:d.ad,telefon:d.tel,tip:d.tip,zaman:d.zaman,not:d.not,kvkk:'evet',ticari_ileti:d.ileti?'evet':'hayır'});
+  form.hidden=true; document.getElementById('thanks').hidden=false; if(!SATIS_WA) sendLead(t);
 });
 document.getElementById('formWa').onclick=()=>{ if(form.reportValidity()) sendLead(formTxt(form)); };
 document.getElementById('kvkkOpen').onclick=()=>{const k=document.getElementById('kvkkTxt');k.hidden=!k.hidden;};
@@ -1047,6 +1062,44 @@ function openFromHash(){
 }
 addEventListener('hashchange',openFromHash);
 openFromHash();
+
+/* ---------- STOK: Sheet / CSV'den canlı durum ve fiyat ---------- */
+function parseCSV(t){
+  const rows=[]; let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){ if(ch==='"'&&t[i+1]==='"'){c+='"';i++;} else if(ch==='"') q=false; else c+=ch; }
+    else if(ch==='"') q=true; else if(ch===','){r.push(c);c='';} else if(ch==='\n'){r.push(c);rows.push(r);r=[];c='';} else if(ch!=='\r') c+=ch;
+  }
+  if(c||r.length){r.push(c);rows.push(r);}
+  const h=rows.shift().map(s=>s.trim().toLowerCase());
+  return rows.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])));
+}
+const DURUM={'müsait':'M','musait':'M','opsiyonlu':'O','opsiyon':'O','satıldı':'S','satildi':'S'};
+async function loadStock(){
+  try{
+    const res=await fetch(STOK_URL||'../../data/ladin-tepe-stok.csv',{cache:'no-store'}); if(!res.ok) return;
+    let n=0;
+    parseCSV(await res.text()).forEach(row=>{
+      const u=units.find(x=>x.id.toLowerCase()===(row.daire||'').toLowerCase()); if(!u) return;
+      const st=DURUM[(row.durum||'').toLocaleLowerCase('tr')]; if(st) u.status=st;
+      const p=parseInt((row.fiyat_tl||'').replace(/\D/g,''),10); if(p>100000) u.price=p;
+      n++;
+    });
+    if(!n) return;
+    document.querySelectorAll('.band-g').forEach(g=>g.querySelector('.band').classList.toggle('glow',units.some(u=>u.floor===+g.dataset.f&&u.status==='M')));
+    selectFloor(selFloor); renderGrid();
+    if(modal.classList.contains('open')&&curUnit) openUnit(curUnit.id);
+  }catch(e){}
+}
+loadStock();
+
+/* ---------- ÖLÇÜM OLAYLARI ---------- */
+const _openUnit=openUnit;
+openUnit=function(id){ _openUnit(id); track('daire_goruntule',{daire:id,tip:curUnit.type,durum:curUnit.status}); };
+cP.addEventListener('change',()=>track('odeme_hesapla',{daire:curUnit.id,pesinat:cP.value,vade:cN}));
+document.querySelectorAll('#cV button').forEach(b=>b.addEventListener('click',()=>track('odeme_hesapla',{daire:curUnit.id,pesinat:cP.value,vade:cN})));
+document.getElementById('mShare').addEventListener('click',()=>track('daire_paylas',{daire:curUnit.id}));
+document.getElementById('nightBtn')?.addEventListener('click',()=>track('gece_gorunum',{}));
 
 </script>
 </body>

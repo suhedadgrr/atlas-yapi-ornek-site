@@ -49,6 +49,31 @@
     </div>
     <div class="foot-base"><span>© 2026 Atlas Yapı</span><span>Örnek konsept çalışmasıdır; marka, projeler ve rakamlar kurgusaldır. Görseller temsilidir. Tasarım: Vetrina Studio</span></div>
   </div></footer>`;
+  /* ÖLÇÜM · gerçek müşteride kimlikler yazılır; boşken olaylar yalnızca dataLayer'a düşer (GTM ile de okunur).
+     Olaylar: lead, daire_goruntule, odeme_hesapla, daire_paylas, gece_gorunum, whatsapp_tikla, tel_tikla */
+  const OLCUM = { ga4:'', pixel:'' };
+  window.dataLayer = window.dataLayer || [];
+  if(OLCUM.ga4){
+    const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+OLCUM.ga4; document.head.appendChild(s);
+    window.gtag=function(){dataLayer.push(arguments);}; gtag('js',new Date()); gtag('config',OLCUM.ga4);
+  }
+  if(OLCUM.pixel){
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',OLCUM.pixel); fbq('track','PageView');
+  }
+  window.track = function(name, p){
+    p = p || {};
+    try{
+      dataLayer.push(Object.assign({event:name}, p));
+      if(window.gtag && OLCUM.ga4) gtag('event', name, p);
+      if(window.fbq && OLCUM.pixel){ if(name==='lead') fbq('track','Lead',p); else if(name==='daire_goruntule') fbq('track','ViewContent',{content_ids:[p.daire],content_type:'product'}); else fbq('trackCustom',name,p); }
+    }catch(e){}
+  };
+  document.addEventListener('click', e=>{
+    const a=e.target.closest && e.target.closest('a[href^="tel:"],a[href*="wa.me"]'); if(!a) return;
+    track(a.href.startsWith('tel:')?'tel_tikla':'whatsapp_tikla',{yer:location.pathname});
+  });
+
   /* Vetrina demo şeridi: örnek siteyi gezen firmaya "bunu bize yapın" kapısı */
   try{
     if(!sessionStorage.getItem('vtrHide')){
