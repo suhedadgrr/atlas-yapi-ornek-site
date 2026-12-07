@@ -33,7 +33,7 @@
   <div class="drawer" id="drawer" aria-hidden="true">
     <div class="dtop">${brand}<button class="x" id="drawerX" aria-label="Menüyü kapat">×</button></div>
     <a class="big" href="${H}#projeler">Projeler</a>
-    <div class="sub">${links.map(([t,,u])=>`<a href="${u}">${t}</a>`).join('')}</div>
+    <div class="sub" id="drawerSub">${links.map(([t,,u])=>`<a href="${u}">${t}</a>`).join('')}</div>
     <a class="big" href="${H}#kurumsal">Kurumsal</a>
     <a class="big" href="${H}#satis-ofisi">Satış ofisi</a>
     <a class="big" href="${H}#iletisim">İletişim</a>
@@ -43,7 +43,7 @@
   <footer class="foot"><div class="wrap">
     <div class="foot-grid">
       <div>${brand}<p style="max-width:300px;opacity:.75;margin:0">Kocaeli'de konut ve karma kullanım projeleri geliştiren, kendi şantiyesini yöneten yapı firması.</p></div>
-      <div><h5>Projeler</h5><a href="${LT}">Ladin Tepe Evleri</a><a href="${PR}korfez-konaklari/index.html">Körfez Konakları</a><a href="${PR}sahil-park/index.html">Sahil Park Evleri</a><a href="${PR}kartepe-vadi/index.html">Kartepe Vadi</a></div>
+      <div id="ftProj"><h5>Projeler</h5><a href="${LT}">Ladin Tepe Evleri</a><a href="${PR}korfez-konaklari/index.html">Körfez Konakları</a><a href="${PR}sahil-park/index.html">Sahil Park Evleri</a><a href="${PR}kartepe-vadi/index.html">Kartepe Vadi</a></div>
       <div><h5>Kurumsal</h5><a href="${H}#kurumsal">Hakkımızda</a><a href="${H}#kurumsal">Kalite ve güvence</a><a href="${H}#satis-ofisi">Satış ofisi</a></div>
       <div><h5>İletişim</h5><a href="tel:+902620000000">0 (262) 000 00 00</a><a href="${H}#iletisim">Randevu formu</a><span style="display:block;opacity:.6;padding:4px 0">Başiskele / Kocaeli</span></div>
     </div>
@@ -120,4 +120,17 @@
   // reveal
   const io = new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  window.atlasReveal = root => (root||document).querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+
+  // menü, çekmece ve footer proje listesi: veri katmanından (panelde eklenen proje otomatik görünür)
+  if(window.AtlasVeri) AtlasVeri.siteVerisi().then(ps=>{
+    const V=AtlasVeri, e=V.esc, kd=p=>`${(p.durum_metni||V.DURUM[p.durum]||'').split(' · ')[0]} · ${(p.konum||'').split(' · ')[0]}`;
+    const ddl=document.querySelector('.dd-list');
+    if(ddl) ddl.innerHTML = ps.map(p=>`<a href="${V.link(p)}"><b>${e(p.ad)}</b><span>${e(kd(p))}</span></a>`).join('') + `<a class="dd-all" href="${H}#projeler"><b>Tüm projeler →</b></a>`;
+    const f=ps.find(p=>p.durum==='satista')||ps[0], df=document.querySelector('.dd-feat');
+    if(f&&df){ df.href=V.link(f); const k=(f.gorseller.find(g=>g.kat==='dis'&&!g.kapak)||V.kapak(f)); if(k) df.querySelector('img').src=k.url; df.querySelector('em').textContent=kd(f); df.querySelector('strong').textContent=f.ad; }
+    const ds=document.getElementById('drawerSub'); if(ds) ds.innerHTML=ps.map(p=>`<a href="${V.link(p)}">${e(p.ad)}</a>`).join('');
+    ds && ds.querySelectorAll('a').forEach(a=>a.addEventListener('click', closeDrawer));
+    const ft=document.getElementById('ftProj'); if(ft) ft.innerHTML='<h5>Projeler</h5>'+ps.map(p=>`<a href="${V.link(p)}">${e(p.ad)}</a>`).join('');
+  }).catch(()=>{});
 })();

@@ -96,3 +96,41 @@
 .oc em{font-style:normal;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass-2)}
 .oc strong{font:400 26px/1.05 var(--serif);margin-top:6px}
 @media (max-width:900px){.others{grid-template-columns:1fr}}
+
+/* stok tablosu (panelden gelen daireler) */
+.stok-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.stok-f button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:500 14px/1 var(--sans);color:var(--ink)}
+.stok-f button.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.stok-f label{margin-left:auto;font-size:14px;display:flex;gap:8px;align-items:center}
+.stok{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stok table{width:100%;border-collapse:collapse;font-size:14.5px}
+.stok th{text-align:left;font:600 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:14px 16px;border-bottom:1px solid var(--line);background:#fbf9f4}
+.stok td{padding:13px 16px;border-bottom:1px solid #efeadf}
+.stok tr:last-child td{border-bottom:0}
+.stok td.no{font-weight:700}.stok td.pr{font-weight:600;white-space:nowrap}
+.stok .st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.stok .st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.stok .st.ok{color:var(--ok)}.stok .st.opt{color:var(--opt)}.stok .st.sold{color:#8a8f8a}
+.stok tr[data-s="Satıldı"] td{color:#8a8f8a}
+.stok .sor{color:var(--brass);font-weight:600;text-decoration:none;white-space:nowrap}
+@media (max-width:760px){
+  .stok thead{display:none}
+  .stok tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:12px 14px;border-bottom:1px solid #efeadf}
+  .stok td{padding:0;border:0}
+  .stok td:nth-child(2),.stok td:nth-child(4),.stok td:nth-child(5){display:none}
+  .stok td.no{grid-row:span 2;align-self:center;font-size:17px}
+  .stok td:nth-child(6){text-align:right}.stok td:nth-child(8){text-align:right}
+}
+/* şantiye günlüğü */
+.sg-bar{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:18px}
+.sg-bar>div:first-child{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;color:var(--muted);font-size:14px}
+.sg-bar b{font:400 34px/1 var(--serif);color:var(--ink)}
+.sg-bar .bar{height:8px;border-radius:99px;background:#ece6d9;overflow:hidden}.sg-bar .bar i{display:block;height:100%;background:var(--brass);border-radius:99px}
+.sg{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sg li{display:grid;grid-template-columns:auto 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;align-items:center}
+.sg li img{width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.sg time{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.sg b{display:block;font:400 21px/1.2 var(--serif);margin-top:6px}
+.sg p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:560px){.sg li{grid-template-columns:1fr}.sg li img{width:100%}}
+.sg li > div:only-child{grid-column:1/-1}

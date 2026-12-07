@@ -286,13 +286,43 @@ textarea{min-height:100px;resize:vertical}
 </section>
 
 <div id="atlas-footer"></div>
+<script src="assets/veri.js"></script>
 <script src="assets/atlas.js"></script>
 <script>
 // hero videosu: bir kez oynar, cephede durur (hareket azaltma tercihinde oynamaz)
 const v = document.getElementById('heroVid');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ v.play().catch(()=>{}); }
 // proje sekmeleri
-const tabs = document.querySelectorAll('#ptabs .tab'), cards = document.querySelectorAll('#pgrid .pcard');
+const tabs = document.querySelectorAll('#ptabs .tab'); let cards = document.querySelectorAll('#pgrid .pcard');
+// proje kartları veri katmanından (panelde eklenen/değişen proje burada otomatik görünür)
+AtlasVeri.siteVerisi().then(ps=>{
+  if(!ps.length) return;
+  const V=AtlasVeri, e=V.esc, grid=document.getElementById('pgrid');
+  const tipAralik=p=>{const t=(p.tipler||[]).map(x=>x.ad); return t.length>1?`${t[0]} – ${t[t.length-1]}`:(t[0]||'—');};
+  const konut=p=>{const n=(p.tipler||[]).reduce((s,t)=>s+(+t.adet||0),0)||p.daireler.length; return n?(p.durum==='yakinda'?'~'+n:String(n)):'—';};
+  const bcls={satista:'',teslim:' done',yakinda:' soon'};
+  const feat=ps.find(p=>p.durum==='satista');
+  grid.innerHTML=ps.map(p=>{
+    const k=V.kapak(p), im=k?`<img src="${e(k.url)}" alt="${e(p.ad)}: ${e(k.aciklama)}"${p===feat?'':' loading="lazy"'}>`:'';
+    const badge=`<span class="badge${bcls[p.durum]||''}"><i></i>${e(p.durum_metni||V.DURUM[p.durum])}</span>`;
+    if(p===feat){ const il=V.ilerleme(p);
+      return `<a class="pcard feat reveal" data-s="${V.SEKME[p.durum]}" href="${V.link(p)}"><div class="ph">${badge}${im}</div><div class="bd">
+        <div class="eyebrow">${e(p.konum)}</div><h3>${e(p.ad)}</h3><p style="margin:0;color:var(--muted)">${e(p.kisa)}</p>
+        ${il!=null?`<div><div class="meta-row"><span>İnşaat ilerlemesi</span><b style="color:var(--ink)">%${il}</b></div><div class="prog" style="margin-top:8px"><i style="width:${il}%"></i></div></div>`:''}
+        <dl><div><dt>Daire</dt><dd>${e(tipAralik(p))}</dd></div><div><dt>Müsait</dt><dd>${p.daireler.length?V.musait(p)+' daire':'—'}</dd></div><div><dt>Teslim</dt><dd>${e(p.teslim||'—')}</dd></div></dl>
+        <span class="go btn">Projeyi keşfedin <span class="ar">→</span></span></div></a>`; }
+    return `<a class="pcard reveal" data-s="${V.SEKME[p.durum]}" href="${V.link(p)}"><div class="ph">${badge}${im}</div>
+      <div class="bd"><div class="loc">${e(p.konum)}</div><h3>${e(p.ad)}</h3>
+      <dl><div><dt>Konut</dt><dd>${e(konut(p))}</dd></div><div><dt>Tip</dt><dd>${e(tipAralik(p))}</dd></div><div><dt>${p.durum==='yakinda'?'Lansman':'Teslim'}</dt><dd>${e(p.teslim||'—')}</dd></div></dl></div>
+      <span class="go">→</span></a>`;
+  }).join('');
+  const n={all:ps.length}; ps.forEach(p=>n[V.SEKME[p.durum]]=(n[V.SEKME[p.durum]]||0)+1);
+  tabs.forEach(t=>{ const s=t.querySelector('sup'); if(s) s.textContent=n[t.dataset.f]||0; t.hidden=!n[t.dataset.f]; });
+  cards=grid.querySelectorAll('.pcard'); window.atlasReveal&&atlasReveal(grid);
+  const on=document.querySelector('#ptabs .tab.on'); if(on) setTab(on.dataset.f);
+  const sel=document.querySelector('#form select[name=proje]');
+  if(sel) sel.innerHTML=ps.filter(p=>p.durum!=='teslim').map(p=>`<option value="${e(p.slug)}">${e(p.ad)}${p.durum==='yakinda'?' (ön talep)':''}</option>`).join('')+'<option value="">Henüz karar vermedim</option>';
+}).catch(()=>{});
 function setTab(f){
   tabs.forEach(t=>t.classList.toggle('on', t.dataset.f===f));
   cards.forEach(c=>c.classList.toggle('hide', f!=='all' && c.dataset.s!==f));
@@ -300,7 +330,7 @@ function setTab(f){
 tabs.forEach(t=>t.onclick=()=>setTab(t.dataset.f));
 addEventListener('atlas:tab', e=>setTab(e.detail));
 try{ const s = sessionStorage.getItem('atlasTab'); if(s){ setTab(s); sessionStorage.removeItem('atlasTab'); } }catch(e){}
-document.getElementById('form').addEventListener('submit', e=>{ e.preventDefault(); e.target.hidden = true; document.getElementById('thanks').hidden = false; });
+document.getElementById('form').addEventListener('submit', e=>{ e.preventDefault(); const f=Object.fromEntries(new FormData(e.target)); AtlasVeri.talepEkle({ad:f.ad,tel:f.tel,proje:f.proje||'',daire:'',kanal:'form',mesaj:[f.zaman,f.not].filter(Boolean).join(' · ')}); track('lead',{kanal:'form',proje:f.proje||''}); e.target.hidden = true; document.getElementById('thanks').hidden = false; });
 </script>
 </body>
 </html>

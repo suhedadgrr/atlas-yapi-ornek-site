@@ -1,5 +1,7 @@
 # Satış paneli (Google Sheet) · kurulum ve kullanım
 
+> **Yeni (2026-12-07):** tam yönetim paneli `panel/` altında; ayrıntı `panel/KURULUM-PANEL.md`. Bu dosyadaki Google E-Tablo yolu "hafif paket" olarak geçerli.
+
 Firma daire durumunu ve fiyatını bir Google E-Tablo'dan yönetir; site birkaç dakika içinde güncellenir. Siteden gelen talepler aynı dosyanın "Talepler" sayfasına düşer.
 
 ## Bir kerelik kurulum (Vetrina yapar, ~20 dk)

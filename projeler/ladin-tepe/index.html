@@ -208,6 +208,13 @@ textarea{min-height:90px;resize:vertical}
 .kvkk-txt{font-size:11.5px;color:var(--muted);background:#f6f2ea;border-radius:10px;padding:10px 12px;line-height:1.5}
 .lead{position:fixed;inset:0;z-index:95;max-width:none;font-size:inherit;line-height:inherit;background:rgba(10,16,13,.55);display:grid;place-items:center;padding:16px}
 .lead[hidden],.calc[hidden],.btn[hidden]{display:none}
+.lt-gt{display:flex;gap:6px;flex-wrap:wrap}.lt-gt button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:500 14px/1 var(--sans);color:var(--ink)}.lt-gt button.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.lt-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.lt-gal figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--cream);cursor:zoom-in}
+.lt-gal figure.wide{grid-column:span 2;aspect-ratio:8/3}.lt-gal img{width:100%;height:100%;object-fit:cover;transition:transform 1s}.lt-gal figure:hover img{transform:scale(1.04)}
+.lt-gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 10px;color:#fff;font-size:13px;background:linear-gradient(0deg,rgba(8,12,10,.7),rgba(8,12,10,0))}.lt-gal figure.hide{display:none}
+.lt-lb{position:fixed;inset:0;z-index:96;background:rgba(8,12,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 16px 24px;color:#fff}.lt-lb[hidden]{display:none}
+.lt-lb img{max-height:80vh;max-width:100%;border-radius:10px;object-fit:contain}.lt-lb p{margin:12px 0 0;font-size:14px;opacity:.85}.lt-lb button{position:absolute;top:12px;right:14px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:24px}
+@media (max-width:900px){.lt-gal{grid-template-columns:1fr 1fr}.lt-gal figure.wide{aspect-ratio:8/3}}@media (max-width:560px){.lt-gal{grid-template-columns:1fr}.lt-gal figure.wide{grid-column:auto;aspect-ratio:4/3}}
 .lead-card{position:relative;background:var(--paper);border-radius:20px;max-width:420px;width:100%;padding:22px;display:grid;gap:12px;font-size:13px;color:var(--muted)}
 .lead-card .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink)}
 .bubble{background:#dcf8c6;color:#111;border-radius:12px 12px 12px 2px;padding:12px 14px;white-space:pre-wrap;font-size:13.5px;line-height:1.45;word-break:break-word}
@@ -451,8 +458,8 @@ body.night .toggle .dot::after{left:14px}
       <div><span>Tapu ve alan</span><b>Kat irtifaklı tapu</b><p>Net ve brüt alanlar ruhsat projesinden; ortak alan payı sözleşmede ayrıca gösterilir. İskânla kat mülkiyetine geçilir.</p></div>
     </div>
     <div class="prog reveal">
-      <div class="prog-top"><div><div class="eyebrow" style="color:var(--brass)">Şantiye günlüğü · Aralık 2026</div><b>B Blok kaba inşaat 5. katta</b></div><div><b>%34</b> <span style="color:var(--muted);font-size:13px">genel ilerleme</span></div></div>
-      <div class="bar"><i style="width:34%"></i></div>
+      <div class="prog-top"><div><div class="eyebrow" style="color:var(--brass)" id="sgAy">Şantiye günlüğü · Aralık 2026</div><b id="sgBas">B Blok kaba inşaat 5. katta</b></div><div><b id="sgYuz">%34</b> <span style="color:var(--muted);font-size:13px">genel ilerleme</span></div></div>
+      <div class="bar"><i id="sgBar" style="width:34%"></i></div>
       <ol class="steps">
         <li class="ok"><b>Ruhsat</b>Ocak 2026</li>
         <li class="ok"><b>Kazı ve temel</b>Mart–Haziran 2026</li>
@@ -464,6 +471,15 @@ body.night .toggle .dot::after{left:14px}
     <p style="font-size:11.5px;color:var(--muted);margin-top:14px">Örnek çalışmadır: belge, oran ve tarihler kurgusaldır; gerçek projede ruhsat, zemin etüdü ve denetim bilgileri firmanın resmi belgelerinden alınır.</p>
   </div>
 </section>
+<section class="blk" id="galeri" hidden>
+  <div class="wrap">
+    <div class="sec-head reveal"><div><div class="eyebrow" style="color:var(--brass)">Galeri</div><h2>Dışarıdan, içeriden.</h2></div><div class="lt-gt" id="ltGt"></div></div>
+    <div class="lt-gal" id="ltGal"></div>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:12px">Görseller temsilidir.</p>
+  </div>
+</section>
+<div class="lt-lb" id="ltLb" hidden role="dialog" aria-modal="true" aria-label="Görsel"><button aria-label="Kapat">×</button><img alt=""><p></p></div>
+
 <section class="blk loc" id="konum">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -542,6 +558,7 @@ body.night .toggle .dot::after{left:14px}
   </div>
 </div>
 
+<script src="../../assets/veri.js"></script>
 <script src="../../assets/atlas.js"></script>
 <script>
 /* ---------- VERİ ---------- */
@@ -1021,6 +1038,7 @@ document.body.appendChild(leadBox);
 leadBox.onclick=e=>{if(e.target===leadBox||e.target.classList.contains('x'))leadBox.hidden=true;};
 function saveLead(kanal, data){
   track('lead',{kanal, daire:data.daire||''});
+  if(window.AtlasVeri) AtlasVeri.talepEkle({ad:data.ad||'',tel:data.telefon||'',proje:'ladin-tepe',daire:data.daire||'',kanal,mesaj:[data.tip,data.zaman,data.not].filter(Boolean).join(' · ')});
   if(!LEAD_URL) return;
   const body=JSON.stringify(Object.assign({proje:PROJE,kanal,sayfa:location.href,kaynak:new URLSearchParams(location.search).get('utm_source')||document.referrer||'dogrudan'},data));
   fetch(LEAD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
@@ -1075,11 +1093,19 @@ function parseCSV(t){
   return rows.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])));
 }
 const DURUM={'müsait':'M','musait':'M','opsiyonlu':'O','opsiyon':'O','satıldı':'S','satildi':'S'};
+/* Kaynak sırası: 1) STOK_URL (Google Sheet, hafif paket)  2) yönetim paneli (assets/veri.js)  3) yerel CSV */
+async function stokSatirlari(){
+  if(!STOK_URL && window.AtlasVeri){
+    try{ const p=(await AtlasVeri.siteVerisi()).find(x=>x.slug==='ladin-tepe');
+      if(p && p.daireler.length) return p.daireler.map(d=>({daire:d.no,durum:d.durum,fiyat_tl:String(d.fiyat)})); }catch(e){}
+  }
+  const res=await fetch(STOK_URL||'../../data/ladin-tepe-stok.csv',{cache:'no-store'}); if(!res.ok) return [];
+  return parseCSV(await res.text());
+}
 async function loadStock(){
   try{
-    const res=await fetch(STOK_URL||'../../data/ladin-tepe-stok.csv',{cache:'no-store'}); if(!res.ok) return;
     let n=0;
-    parseCSV(await res.text()).forEach(row=>{
+    (await stokSatirlari()).forEach(row=>{
       const u=units.find(x=>x.id.toLowerCase()===(row.daire||'').toLowerCase()); if(!u) return;
       const st=DURUM[(row.durum||'').toLocaleLowerCase('tr')]; if(st) u.status=st;
       const p=parseInt((row.fiyat_tl||'').replace(/\D/g,''),10); if(p>100000) u.price=p;
@@ -1092,6 +1118,28 @@ async function loadStock(){
   }catch(e){}
 }
 loadStock();
+
+/* ---------- PANELDEN: şantiye günlüğü ve galeri ---------- */
+if(window.AtlasVeri) AtlasVeri.siteVerisi().then(ps=>{
+  const p=ps.find(x=>x.slug==='ladin-tepe'); if(!p) return;
+  const V=AtlasVeri, e=V.esc;
+  const g=p.gunluk[p.gunluk.length-1];
+  if(g){
+    const ay=new Date(g.tarih+'T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+    document.getElementById('sgAy').textContent='Şantiye günlüğü · '+ay.charAt(0).toLocaleUpperCase('tr')+ay.slice(1);
+    document.getElementById('sgBas').textContent=g.baslik; document.getElementById('sgYuz').textContent='%'+g.yuzde;
+    document.getElementById('sgBar').style.width=Math.min(100,+g.yuzde||0)+'%';
+  }
+  if(!p.gorseller.length) return;
+  const KAT={dis:'Dış cephe',ic:'İç mekân',sosyal:'Sosyal alan'}, has=new Set(p.gorseller.map(x=>x.kat));
+  const gal=document.getElementById('ltGal'), gt=document.getElementById('ltGt'), lb=document.getElementById('ltLb');
+  gal.innerHTML=p.gorseller.map(x=>`<figure class="${x.genis?'wide':''}" data-g="${e(x.kat)}"><img src="${e(x.url)}" alt="Ladin Tepe Evleri: ${e(x.aciklama)}" loading="lazy"><figcaption>${e(x.aciklama)}</figcaption></figure>`).join('');
+  gt.innerHTML='<button class="on" data-g="all">Tümü</button>'+Object.entries(KAT).filter(([k])=>has.has(k)).map(([k,t])=>`<button data-g="${k}">${t}</button>`).join('');
+  gt.querySelectorAll('button').forEach(b=>b.onclick=()=>{gt.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));gal.querySelectorAll('figure').forEach(f=>f.classList.toggle('hide',b.dataset.g!=='all'&&f.dataset.g!==b.dataset.g));});
+  gal.querySelectorAll('figure').forEach(f=>f.onclick=()=>{lb.querySelector('img').src=f.querySelector('img').src;lb.querySelector('p').textContent=f.querySelector('figcaption').textContent+' · Görseller temsilidir';lb.hidden=false;});
+  lb.onclick=ev=>{if(ev.target===lb||ev.target.tagName==='BUTTON')lb.hidden=true;};
+  document.getElementById('galeri').hidden=false; window.atlasReveal&&atlasReveal(document.getElementById('galeri'));
+}).catch(()=>{});
 
 /* ---------- ÖLÇÜM OLAYLARI ---------- */
 const _openUnit=openUnit;
